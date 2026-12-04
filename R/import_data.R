@@ -1,3 +1,34 @@
+#' Import RNA-seq count data and sample information
+#'
+#' @description
+#' Imports RNA-seq count data and sample information from
+#' tab-separated text files. Validates the input data and
+#' arranges the sample information to match the count data.
+#'
+#' @param counts_file Character string specifying the path
+#' to the RNA-seq count file. The first column must be Gene.
+#'
+#' @param sample_file Character string specifying the path
+#' to the sample information file. Required columns are
+#' sample, individual, sex and disease.
+#'
+#' @return
+#' A list containing two data frames:
+#' \itemize{
+#'   \item counts: Validated RNA-seq count data.
+#'   \item samples: Sample information arranged in the
+#'   same order as the count data.
+#' }
+#'
+#' @export
+#'
+#' @examples
+#' \dontrun{
+#' rna_data <- import_data("counts.txt", "samples.txt")
+#' head(rna_data$counts)
+#' head(rna_data$samples)
+#' }
+
 import_data <- function(counts_file, sample_file) {
 
   # Check whether the input files exist
@@ -16,7 +47,8 @@ import_data <- function(counts_file, sample_file) {
 
   samples <- read.delim(sample_file,
                         header = TRUE,
-                        check.names = FALSE)
+                        check.names = FALSE,
+                        colClasses = "character")
 
   # Check required columns
   if (ncol(counts) < 2 || names(counts)[1] != "Gene") {
