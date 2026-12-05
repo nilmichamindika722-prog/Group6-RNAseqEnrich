@@ -1,3 +1,33 @@
+#' Export differentially expressed genes to Excel
+#'
+#' @description
+#' This function saves the results obtained from filter_degs()
+#' into an Excel workbook. The summary, significant genes,
+#' upregulated genes and downregulated genes are stored in
+#' separate worksheets.
+#'
+#' @param deg_results A list of results returned by the
+#' filter_degs() function.
+#'
+#' @param file The name and location of the Excel file
+#' where the results should be saved.
+#'
+#' @param overwrite A logical value indicating whether an
+#' existing file can be replaced. The default is FALSE.
+#'
+#' @return The path to the saved Excel file, returned invisibly.
+#'
+#' @export
+#'
+#' @examples
+#' \dontrun{
+#' degs <- filter_degs(de_results)
+#' export_degs(degs, file = "DEGs.xlsx")
+#' }
+
+
+
+
 export_degs <- function(deg_results, file, overwrite = FALSE) {
 
   # Check the input results
