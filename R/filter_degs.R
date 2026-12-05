@@ -1,3 +1,37 @@
+#' Identify differentially expressed genes
+#'
+#' @description
+#' This function selects genes based on their FDR and log2
+#' fold-change values. The selected genes are then divided
+#' into upregulated and downregulated groups. A summary is
+#' also provided to show how many genes belong to each group.
+#'
+#' @param de_results The results obtained from the
+#' differential_expression() function.
+#'
+#' @param fdr_cutoff The maximum FDR threshold used to select
+#' significant genes. The default value is 0.05, and only
+#' genes with an FDR below this value are selected.
+#'
+#' @param logfc_cutoff The minimum absolute log2 fold change
+#' required to select a gene. The default value is 1.
+#'
+#' @return A list containing:
+#' \itemize{
+#'   \item significant: All genes that meet both thresholds.
+#'   \item upregulated: Selected genes with increased expression.
+#'   \item downregulated: Selected genes with decreased expression.
+#'   \item summary: A table showing the number of genes in each group.
+#' }
+#'
+#' @export
+#'
+#' @examples
+#' \dontrun{
+#' degs <- filter_degs(de_results)
+#' degs$summary
+#' }
+
 
 filter_degs <- function(de_results,
                         fdr_cutoff = 0.05,
