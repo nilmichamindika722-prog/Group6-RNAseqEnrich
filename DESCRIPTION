@@ -5,7 +5,7 @@ Authors@R:
     c(person("Nilmi Chamindika", "Perera",
              email = "nilmichamindika722@gmail.com",
              role = c("aut", "cre")),
-      person("Sandani", "Jayasignhe",
+      person("Sandani", "Jayasinghe",
              role = "aut"))
 Description: Provides functions for RNA-seq data analysis,
     including gene expression filtering, differential expression
@@ -15,3 +15,10 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Config/roxygen2/version: 8.0.0
 Roxygen: list(markdown = TRUE)
+Imports:
+    clusterProfiler,
+    org.Hs.eg.db
+RoxygenNote: 7.3.3
+Suggests: 
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
