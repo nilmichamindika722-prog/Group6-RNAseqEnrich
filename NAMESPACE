@@ -2,3 +2,4 @@
 
 export(convert_gene_ids)
 export(go_enrichment)
+export(import_data)
