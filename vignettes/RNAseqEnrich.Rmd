@@ -43,7 +43,7 @@ RNAseqEnrich can then be installed directly from the GitHub repository using the
 
 ```{r install-package, eval=FALSE}
 remotes::install_github(
-  "nilmichamindika722-prog/RNAseqEnrich"
+  "nilmichamindika722-prog/Group6-RNAseqEnrich"
 )
 ```
 
@@ -387,7 +387,7 @@ The selected genes can be exported to an Excel file or used for further function
 
 After identifying the significant differentially expressed genes, save results for further analysis, reporting or sharing with other researchers.
 
-The `export_degs()` function allows users to save the results in an Excel file without having to export each table separately. This function uses the openxlsx package to create an Excel workbook containing multiple worksheets.
+The `export_degs()` function allows to save the results in an Excel file without having to export each table separately. This function uses the openxlsx package to create an Excel workbook containing multiple worksheets.
 
 ```{r export-results, eval=FALSE}
 export_degs(
