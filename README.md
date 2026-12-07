@@ -49,3 +49,90 @@ Once the installation is complete, load the package using:
 ```r
 library(RNAseqEnrich)
 ```
+
+
+
+## Basic Usage
+
+The following example demonstrates how to identify differentially expressed genes between carcinoma and normal tissue using paired RNA-seq samples.
+
+### Import data
+
+```r
+library(RNAseqEnrich)
+
+rna_data <- import_data(
+  counts_file = "E-MTAB-2523.counts.txt",
+  sample_file = "E-MTAB-2523_sample table.txt"
+)
+```
+
+### Select paired samples
+
+```r
+patient_table <- table(
+  rna_data$samples$individual,
+  rna_data$samples$disease
+)
+
+paired_patients <- rownames(patient_table)[
+  patient_table[, "normal"] > 0 &
+  patient_table[, "carcinoma"] > 0
+]
+
+keep_samples <- rna_data$samples$individual %in% paired_patients
+
+paired_data <- list(
+  counts = rna_data$counts[, c(TRUE, keep_samples), drop = FALSE],
+  samples = rna_data$samples[keep_samples, , drop = FALSE]
+)
+```
+
+### Filter low-expression genes
+
+```r
+filtered_data <- filter_genes(paired_data)
+```
+
+### Perform differential expression analysis
+
+```r
+sample_info <- filtered_data$samples
+
+sample_info$individual <- factor(sample_info$individual)
+
+sample_info$disease <- factor(
+  sample_info$disease,
+  levels = c("normal", "carcinoma")
+)
+
+design <- model.matrix(~ individual + disease, data = sample_info)
+
+rownames(design) <- sample_info$sample
+
+de_results <- differential_expression(
+  filtered_data,
+  design,
+  coef = "diseasecarcinoma"
+)
+```
+
+### Identify significant genes
+
+```r
+deg_results <- filter_degs(
+  de_results,
+  fdr_cutoff = 0.05,
+  logfc_cutoff = 1
+)
+
+deg_results$summary
+```
+
+### Export results
+
+```r
+export_degs(deg_results, file = "DEGs.xlsx")
+```
+
+The results are saved in an Excel workbook containing a summary and separate worksheets for significant, upregulated and downregulated genes.
