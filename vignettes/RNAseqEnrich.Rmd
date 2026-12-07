@@ -86,7 +86,7 @@ The gene count file contains the raw expression counts for each gene across all 
 An example of a gene count file is shown below.
 
 | Gene | Sample1 | Sample2 | Sample3 | Sample4 |
-|------|---------|---------|---------|---------|
+
 | TP53 | 120 | 135 | 250 | 280 |
 | BRCA1 | 85 | 92 | 150 | 165 |
 | EGFR | 45 | 52 | 180 | 195 |
@@ -95,19 +95,19 @@ The expression values must be non-negative integers. Normalized expression value
 
 ## Sample information file
 
-The sample information file contains details about the samples included in the analysis. It must contain the following four columns:
+The sample information file contains details about the samples included in the analysis. It must contain the following 4 columns:
 
-| Column | Description |
-|--------|-------------|
-| sample | Unique sample identifier |
-| individual | Identifier of the individual or patient |
-| sex | Sex of the individual |
-| disease | Experimental or disease group |
+Column name and Description 
+
+sample - Unique sample identifier 
+individual -Identifier of the individual or patient 
+sex - Sex of the individual 
+disease - Experimental or disease group 
 
 An example of a sample information file is shown below.
 
 | sample | individual | sex | disease |
-|--------|------------|-----|---------|
+
 | Sample1 | Patient1 | F | normal |
 | Sample2 | Patient2 | M | normal |
 | Sample3 | Patient1 | F | carcinoma |
@@ -137,8 +137,8 @@ During the import process, the function checks for missing values, duplicate ide
 
 The function returns a list containing two components:
 
-- `counts`: A data frame containing the gene expression counts.
-- `samples`: A data frame containing the sample information.
+`counts`: A data frame containing the gene expression counts.
+ `samples`: A data frame containing the sample information.
 
 Can check the dimensions of the imported data using the following commands.
 
@@ -149,10 +149,10 @@ dim(rna_data$samples)
 
 For the E-MTAB-2523 dataset, the imported data have the following dimensions:
 
-| Data | Rows | Columns |
-|------|------|---------|
-| Gene count data | 19,351 | 19 |
-| Sample information | 18 | 4 |
+ Data                Rows            Columns 
+
+ Gene count data    19,351               19 
+ Sample information  18                  4 
 
 The gene count data contain 19,351 genes and 18 samples, with an additional column for gene identifiers.
 
@@ -203,11 +203,11 @@ paired_data <- list(
 
 After sample selection, six matched patient pairs remain, giving a total of 12 samples.
 
-| Disease group | Original samples | Selected samples |
-|---------------|------------------|------------------|
-| Normal | 6 | 6 |
-| Carcinoma | 12 | 6 |
-| Total | 18 | 12 |
+ Disease group    Original samples   Selected samples 
+
+  Normal             6                  6 
+   Carcinoma         12                 6   
+ Total              18                 12 
 
 This sample selection is specific to our case study. Users working with other databases based on their experimental conditions can select an appropriate analysis design.
 
@@ -235,12 +235,12 @@ paired_filtered$summary
 
 For the selected paired samples from E-MTAB-2523, the filtering results are shown below.
 
-| Description | Result |
-|-------------|-------:|
-| Original number of genes | 19,351 |
-| Retained genes | 13,391 |
-| Removed genes | 5,960 |
-| Percentage of retained genes | 69.20% |
+Results
+
+Original number of genes -19,351 
+Retained genes -13,391 
+Removed genes - 5,960 
+Percentage of retained genes - 69.20% 
 
 The remaining 13,391 genes are used in the next step of differential expression analysis.
 
@@ -258,9 +258,7 @@ Since we are working with paired samples, the design matrix includes both the in
 ```{r create-design, eval=FALSE}
 sample_info <- paired_filtered$samples
 
-sample_info$individual <- factor(
-  sample_info$individual
-)
+sample_info$individual <- factor(sample_info$individual)
 
 sample_info$disease <- factor(
   sample_info$disease,
@@ -303,14 +301,14 @@ head(de_results)
 
 The output contains the following columns:
 
-| Column | Description |
-|--------|-------------|
-| Gene | Gene identifier |
-| logFC | Log2 fold change between the disease groups |
-| logCPM | Average log2 counts per million |
-| F | Quasi-likelihood F-statistic |
-| PValue | Unadjusted p-value |
-| FDR | Adjusted p-value controlling the false discovery rate |
+ Column and Description 
+
+Gene - Gene identifier 
+logFC - Log2 fold change between the disease groups 
+logCPM - Average log2 counts per million 
+F - Quasi-likelihood F-statistic 
+PValue - Unadjusted p-value 
+FDR - Adjusted p-value controlling the false discovery rate 
 
 Can also check the dimensions of the results.
 
@@ -335,8 +333,7 @@ The `filter_degs()` function allows users to select differentially expressed gen
 For our case study, I used an FDR below 0.05 and an absolute log2 fold change of at least 1. This allows us to select genes that show statistically significant changes and at least a two-fold difference in expression.
 
 ```{r select-degs, eval=FALSE}
-deg_function_results <- filter_degs(
-  de_results,
+deg_function_results <- filter_degs(de_results,
   fdr_cutoff = 0.05,
   logfc_cutoff = 1
 )
@@ -348,12 +345,12 @@ Can change these thresholds depending on their research objectives.
 
 The function returns a list containing four components:
 
-| Component | Description |
-|-----------|-------------|
-| significant | All genes meeting both thresholds |
-| upregulated | Genes with higher expression in carcinoma tissue |
-| downregulated | Genes with lower expression in carcinoma tissue |
-| summary | Summary of the gene selection results |
+Component and the Description 
+
+significant - All genes meeting both thresholds 
+upregulated - Genes with higher expression in carcinoma tissue 
+downregulated - Genes with lower expression in carcinoma tissue 
+summary - Summary of the gene selection results 
 
 The summary can be viewed using the following command.
 
@@ -363,13 +360,13 @@ deg_function_results$summary
 
 For the E-MTAB-2523 dataset, the following results were obtained.
 
-| Description | Number of genes |
-|-------------|----------------:|
-| Total tested genes | 13,391 |
-| Significant differentially expressed genes | 1,751 |
-| Upregulated genes | 631 |
-| Downregulated genes | 1,120 |
-| Genes not meeting both thresholds | 11,640 |
+ Description                                  Number of genes 
+
+Total tested genes                                  13,391 
+Significant differentially expressed genes           1,751 
+Upregulated genes                                     631 
+Downregulated genes                                  1,120 
+Genes not meeting both thresholds                   11,640 
 
 ## Viewing the selected genes
 
@@ -404,21 +401,18 @@ The Excel file is saved in the current working directory unless a different file
 
 ## Excel Workbook Structure
 
-The generated Excel workbook contains four worksheets.
+The generated Excel workbook contains 4 worksheets.
 
-| Worksheet | Description |
-|-----------|-------------|
-| Summary | Summary of the differential gene selection results |
-| Significant_DEGs | All genes meeting both selected thresholds |
-| Upregulated | Genes with higher expression in carcinoma tissue |
-| Downregulated | Genes with lower expression in carcinoma tissue |
+1.Summary - Summary of the differential gene selection results 
+2.Significant_DEGs - All genes meeting both selected thresholds 
+3.Upregulated - Genes with higher expression in carcinoma tissue 
+4.Downregulated - Genes with lower expression in carcinoma tissue 
 
 For our case study, the Significant_DEGs worksheet contains 1,751 genes, while the Upregulated and Downregulated worksheets contain 631 and 1,120 genes, respectively.
 
 ## Checking the exported the file
 
-Can check whether the Excel file has been created successfully using the following command.
-
+Using this command can check, the Excel file has been created successfully
 ```{r check-export, eval=FALSE}
 file.exists("DEGs.xlsx")
 ```
@@ -429,7 +423,7 @@ The names of the worksheets can also be checked.
 openxlsx::getSheetNames("DEGs.xlsx")
 ```
 
-By default, the function does not overwrite an existing file. If users want to replace a previously generated Excel file, they can set `overwrite = TRUE`.
+By default, the function does not overwrite an existing file. If want to replace a previously generated Excel file, they can set `overwrite = TRUE`.
 
 for further examination the exported results can be opened in Microsoft Excel or other spreadsheet applications.
 
