@@ -41,7 +41,7 @@ BiocManager::install(c("edgeR", "clusterProfiler",
 Install RNAseqEnrich from the GitHub repository.
 
 ```r
-remotes::install_github("nilmichamindika722-prog/RNAseqEnrich")
+remotes::install_github("nilmichamindika722-prog/Group6-RNAseqEnrich")
 ```
 
 Once the installation is complete, load the package using:
