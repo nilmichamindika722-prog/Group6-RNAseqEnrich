@@ -17,3 +17,422 @@ knitr::opts_chunk$set(
 ```{r setup}
 library(RNAseqEnrich)
 ```
+
+# 1. Introduction
+
+RNAseqEnrich is an R package that we developed to make RNA-seq data analysis easier for users. The main idea behind this package is to bring different steps of differential gene expression and functional enrichment analysis together in one place.
+
+The package allows users to import RNA-seq data, remove genes with low expression, identify differentially expressed genes and save the results in an Excel file. It also provides functions for gene ID conversion, GO and KEGG enrichment analysis, and visualization of the enrichment results.
+
+This user manual explains how to install the package and use each function step by step. It also describes the required input data, the expected outputs and how the functions can be used together.
+
+To demonstrate how the package works, we use the E-MTAB-2523 dataset, which contains RNA-seq data from colorectal carcinoma and normal tissue samples. This case study helps users understand how the package can be applied to a real biological dataset.
+
+
+# 2. Installation
+
+Before using RNAseqEnrich, users need to have R installed on their computer. RStudio can also be used as it provides a convenient environment for running R code and viewing the analysis results.
+
+The RNAseqEnrich package is available on GitHub. To install the package, users first need to install the remotes package if it is not already installed.
+
+```{r install-remotes, eval=FALSE}
+install.packages("remotes")
+```
+
+RNAseqEnrich can then be installed directly from the GitHub repository using the following command.
+
+```{r install-package, eval=FALSE}
+remotes::install_github(
+  "nilmichamindika722-prog/RNAseqEnrich"
+)
+```
+
+Once the installation is complete, the package can be loaded into R.
+
+```{r load-package, eval=FALSE}
+library(RNAseqEnrich)
+```
+
+The package is now ready to use for RNA-seq data analysis.
+
+
+
+# 3. Analysis workflow
+
+RNAseqEnrich follows this step-by-step workflow, it starts with raw gene count data and ends with functional enrichment results and their visualizations.
+
+The analysis consists of the following steps:
+
+1. Import gene count data and sample information using `import_data()`.
+2. Remove low expression genes using `filter_genes()`.
+3. Perform differential expression analysis using `differential_expression()`.
+4. Identify significant differentially expressed genes using `filter_degs()`.
+5. Export the selected genes and summary results using `export_degs()`.
+6. Convert gene symbols to Entrez gene IDs using `convert_gene_ids()`.
+7. Perform GO enrichment analysis using `go_enrichment()`.
+8. Perform KEGG pathway enrichment analysis using `kegg_enrichment()`.
+9. Visualize the enrichment results using the available plotting functions.
+
+Each function performs a specific task within the analysis. Users can follow the complete workflow or use individual functions depending on their analysis requirements.
+
+
+# 4. Input data requirements
+
+Before starting the analysis, need to prepare two tab-separated text files: a gene count file and a sample information file.
+
+## 4.1 Gene count file
+
+The gene count file contains the raw expression counts for each gene across all samples. The first column must be named `Gene` and contain unique gene identifiers. The remaining columns represent the individual samples.
+
+An example of a gene count file is shown below.
+
+| Gene | Sample1 | Sample2 | Sample3 | Sample4 |
+|------|---------|---------|---------|---------|
+| TP53 | 120 | 135 | 250 | 280 |
+| BRCA1 | 85 | 92 | 150 | 165 |
+| EGFR | 45 | 52 | 180 | 195 |
+
+The expression values must be non-negative integers. Normalized expression values such as TPM or FPKM should not be used as input.
+
+## 4.2 Sample information file
+
+The sample information file contains details about the samples included in the analysis. It must contain the following four columns:
+
+| Column | Description |
+|--------|-------------|
+| sample | Unique sample identifier |
+| individual | Identifier of the individual or patient |
+| sex | Sex of the individual |
+| disease | Experimental or disease group |
+
+An example of a sample information file is shown below.
+
+| sample | individual | sex | disease |
+|--------|------------|-----|---------|
+| Sample1 | Patient1 | F | normal |
+| Sample2 | Patient2 | M | normal |
+| Sample3 | Patient1 | F | carcinoma |
+| Sample4 | Patient2 | M | carcinoma |
+
+The sample names in the sample information file must match the column names in the gene count file. The individual column is particularly useful when working with paired samples from the same patient.
+
+Both input files must be free from missing values and duplicate identifiers within the gene and sample identifiers, respectively. Repeated individual identifiers are allowed because multiple samples may come from the same patient.
+
+
+# 5. Importing RNA-seq data
+
+The first step of the analysis is to import the gene count file and sample information file into R. The `import_data()` function reads both files and checks whether the data meet the required input conditions.
+
+For this example, we use the gene count and sample information files from the E-MTAB-2523 dataset.
+
+```{r import-data, eval=FALSE}
+counts_file <- "E-MTAB-2523.counts.txt"
+sample_file <- "E-MTAB-2523_sample table.txt"
+
+rna_data <- import_data(counts_file, sample_file)
+```
+
+Users should provide the correct file paths according to where their files are stored.
+
+During the import process, the function checks for missing values, duplicate identifiers, invalid gene counts and mismatched sample names. It also arranges the sample information in the same order as the samples in the gene count file.
+
+The function returns a list containing two components:
+
+- `counts`: A data frame containing the gene expression counts.
+- `samples`: A data frame containing the sample information.
+
+Users can check the dimensions of the imported data using the following commands.
+
+```{r check-dimensions, eval=FALSE}
+dim(rna_data$counts)
+dim(rna_data$samples)
+```
+
+For the E-MTAB-2523 dataset, the imported data have the following dimensions:
+
+| Data | Rows | Columns |
+|------|------|---------|
+| Gene count data | 19,351 | 19 |
+| Sample information | 18 | 4 |
+
+The gene count data contain 19,351 genes and 18 samples, with an additional column for gene identifiers.
+
+The distribution of samples across the disease groups can also be checked.
+
+```{r check-groups, eval=FALSE}
+table(rna_data$samples$disease)
+```
+
+The dataset contains 12 carcinoma samples and 6 normal samples. Once the data have been imported successfully, users can continue with the next steps of the analysis.
+
+
+# 6. Sample selection and low-expression gene filtering
+
+## 6.1 Selecting paired samples
+
+The E-MTAB-2523 dataset contains both paired and unpaired samples. Some patients have both normal and carcinoma tissue samples, while others have only carcinoma samples.
+
+Before performing differential expression analysis, we selected patients who had both normal and carcinoma samples. This allows us to compare gene expression between the two tissue types while accounting for differences between individual patients.
+
+First, we identify the patients with samples from both disease groups.
+
+```{r identify-pairs, eval=FALSE}
+patient_table <- table(
+  rna_data$samples$individual,
+  rna_data$samples$disease
+)
+
+paired_patients <- rownames(patient_table)[
+  patient_table[, "normal"] > 0 &
+  patient_table[, "carcinoma"] > 0
+]
+```
+
+Next, we select the samples belonging to these patients.
+
+```{r select-pairs, eval=FALSE}
+keep_samples <- rna_data$samples$individual %in%
+  paired_patients
+
+paired_data <- list(
+  counts = rna_data$counts[, c(TRUE, keep_samples),
+                           drop = FALSE],
+  samples = rna_data$samples[keep_samples, ,
+                             drop = FALSE]
+)
+```
+
+After sample selection, six matched patient pairs remain, giving a total of 12 samples.
+
+| Disease group | Original samples | Selected samples |
+|---------------|------------------|------------------|
+| Normal | 6 | 6 |
+| Carcinoma | 12 | 6 |
+| Total | 18 | 12 |
+
+This sample selection is specific to our case study. Users working with other datasets can select an appropriate analysis design based on their experimental conditions.
+
+## 6.2 Removing genes with low expression
+
+Genes with very low expression provide limited information for differential expression analysis. Removing these genes helps reduce unnecessary statistical testing and improves the reliability of the analysis.
+
+The `filter_genes()` function uses the `filterByExpr()` method from the edgeR package to identify genes with sufficient expression.
+
+```{r filter-genes, eval=FALSE}
+paired_filtered <- filter_genes(paired_data)
+```
+
+The function returns three components:
+
+- `dge`: A filtered DGEList object used for differential expression analysis.
+- `samples`: The sample information associated with the filtered data.
+- `summary`: A table showing the number of retained and removed genes.
+
+Users can view the filtering results using the following command.
+
+```{r filtering-summary, eval=FALSE}
+paired_filtered$summary
+```
+
+For the selected paired samples from E-MTAB-2523, the filtering results are shown below.
+
+| Description | Result |
+|-------------|-------:|
+| Original number of genes | 19,351 |
+| Retained genes | 13,391 |
+| Removed genes | 5,960 |
+| Percentage of retained genes | 69.20% |
+
+The remaining 13,391 genes are used in the next step of differential expression analysis.
+
+
+# 7. Differential expression analysis
+
+Differential expression analysis is performed to identify genes whose expression levels differ significantly between experimental groups. In this case study, we compare gene expression between carcinoma and normal tissue samples.
+
+## 7.1 Creating the design matrix
+
+Before performing the analysis, a design matrix needs to be created to describe the experimental conditions.
+
+Since we are working with paired samples, the design matrix includes both the individual patient and the disease group. This helps account for differences between patients when comparing the two tissue types.
+
+```{r create-design, eval=FALSE}
+sample_info <- paired_filtered$samples
+
+sample_info$individual <- factor(
+  sample_info$individual
+)
+
+sample_info$disease <- factor(
+  sample_info$disease,
+  levels = c("normal", "carcinoma")
+)
+
+design <- model.matrix(
+  ~ individual + disease,
+  data = sample_info
+)
+
+rownames(design) <- sample_info$sample
+```
+
+Normal tissue is used as the reference group. Therefore, positive log2 fold changes indicate higher gene expression in carcinoma tissue, while negative values indicate lower expression in carcinoma tissue.
+
+## 7.2 Performing differential expression analysis
+
+The `differential_expression()` function uses the edgeR package to perform differential expression analysis.
+
+The function first applies trimmed mean of M-values (TMM) normalization to account for differences in library composition between samples. It then estimates dispersion, fits a quasi-likelihood negative binomial generalized linear model and performs a statistical test for the selected coefficient.
+
+```{r differential-expression, eval=FALSE}
+de_results <- differential_expression(
+  filtered_data = paired_filtered,
+  design = design,
+  coef = "diseasecarcinoma"
+)
+```
+
+The function also applies the Benjamini-Hochberg method to correct for multiple statistical tests.
+
+## 7.3 Understanding the results
+
+The differential expression results are returned as a data frame. Users can view the first few rows using the following command.
+
+```{r view-de-results, eval=FALSE}
+head(de_results)
+```
+
+The output contains the following columns:
+
+| Column | Description |
+|--------|-------------|
+| Gene | Gene identifier |
+| logFC | Log2 fold change between the disease groups |
+| logCPM | Average log2 counts per million |
+| F | Quasi-likelihood F-statistic |
+| PValue | Unadjusted p-value |
+| FDR | Adjusted p-value controlling the false discovery rate |
+
+Users can also check the dimensions of the results.
+
+```{r de-dimensions, eval=FALSE}
+dim(de_results)
+```
+
+For the E-MTAB-2523 case study, the resulting data frame contains 13,391 rows and six columns. Each row represents a gene included in the differential expression analysis.
+
+These results are used in the next step to identify significant differentially expressed genes based on selected statistical and fold-change thresholds.
+
+
+
+# 8. Identification of significant differentially expressed genes
+
+After performing differential expression analysis, the next step is to identify genes that show significant changes in expression between the experimental groups.
+
+The `filter_degs()` function allows users to select differentially expressed genes based on two thresholds:
+
+- False discovery rate (FDR)
+- Absolute log2 fold change (logFC)
+
+For our case study, we use an FDR below 0.05 and an absolute log2 fold change of at least 1. This allows us to select genes that show statistically significant changes and at least a two-fold difference in expression.
+
+```{r select-degs, eval=FALSE}
+deg_function_results <- filter_degs(
+  de_results,
+  fdr_cutoff = 0.05,
+  logfc_cutoff = 1
+)
+```
+
+Users can change these thresholds depending on their research objectives.
+
+## 8.1 Understanding the output
+
+The function returns a list containing four components:
+
+| Component | Description |
+|-----------|-------------|
+| significant | All genes meeting both thresholds |
+| upregulated | Genes with higher expression in carcinoma tissue |
+| downregulated | Genes with lower expression in carcinoma tissue |
+| summary | Summary of the gene selection results |
+
+The summary can be viewed using the following command.
+
+```{r deg-summary, eval=FALSE}
+deg_function_results$summary
+```
+
+For the E-MTAB-2523 dataset, the following results were obtained.
+
+| Description | Number of genes |
+|-------------|----------------:|
+| Total tested genes | 13,391 |
+| Significant differentially expressed genes | 1,751 |
+| Upregulated genes | 631 |
+| Downregulated genes | 1,120 |
+| Genes not meeting both thresholds | 11,640 |
+
+## 8.2 Viewing the selected genes
+
+Users can view the first few rows of each result table using the following commands.
+
+```{r view-degs, eval=FALSE}
+head(deg_function_results$significant)
+
+head(deg_function_results$upregulated)
+
+head(deg_function_results$downregulated)
+```
+
+The selected genes can be exported to an Excel file or used for further functional enrichment analysis. Separating upregulated and downregulated genes also allows users to investigate the biological processes associated with each direction of expression change.
+
+
+# 9. Exporting results to Excel
+
+After identifying the significant differentially expressed genes, users may want to save their results for further analysis, reporting or sharing with other researchers.
+
+The `export_degs()` function allows users to save the results in an Excel file without having to export each table separately. This function uses the openxlsx package to create an Excel workbook containing multiple worksheets.
+
+```{r export-results, eval=FALSE}
+export_degs(
+  deg_results = deg_function_results,
+  file = "DEGs.xlsx",
+  overwrite = FALSE
+)
+```
+
+The Excel file is saved in the current working directory unless a different file path is provided.
+
+## 9.1 Contents of the Excel file
+
+The generated Excel workbook contains four worksheets.
+
+| Worksheet | Description |
+|-----------|-------------|
+| Summary | Summary of the differential gene selection results |
+| Significant_DEGs | All genes meeting both selected thresholds |
+| Upregulated | Genes with higher expression in carcinoma tissue |
+| Downregulated | Genes with lower expression in carcinoma tissue |
+
+For our case study, the Significant_DEGs worksheet contains 1,751 genes, while the Upregulated and Downregulated worksheets contain 631 and 1,120 genes, respectively.
+
+## 9.2 Checking the exported file
+
+Users can check whether the Excel file has been created successfully using the following command.
+
+```{r check-export, eval=FALSE}
+file.exists("DEGs.xlsx")
+```
+
+The names of the worksheets can also be checked.
+
+```{r check-worksheets, eval=FALSE}
+openxlsx::getSheetNames("DEGs.xlsx")
+```
+
+By default, the function does not overwrite an existing file. If users want to replace a previously generated Excel file, they can set `overwrite = TRUE`.
+
+The exported results can be opened in Microsoft Excel or other spreadsheet applications for further examination.
+
+
