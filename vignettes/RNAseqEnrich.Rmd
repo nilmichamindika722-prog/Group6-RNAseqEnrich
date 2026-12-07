@@ -428,3 +428,425 @@ By default, the function does not overwrite an existing file. If want to replace
 for further examination the exported results can be opened in Microsoft Excel or other spreadsheet applications.
 
 
+# Gene ID conversion
+
+Before performing functional enrichment analysis, the gene identifiers need to be converted into a suitable format. Gene symbols are commonly used to represent genes, while Entrez gene IDs are used as input for the GO and KEGG enrichment functions in this package.
+
+The `convert_gene_ids()` function uses the `bitr()` method from the clusterProfiler package and the human gene annotation database org.Hs.eg.db to convert human gene symbols into Entrez gene IDs.
+
+## Preparing the gene lists
+
+For our case study, we perform functional enrichment analysis separately for upregulated and downregulated genes. This allows us to investigate the biological functions associated with increased and decreased gene expression in carcinoma tissue.
+
+First, we extract the gene symbols from the differential expression results.
+
+```{r prepare-gene-lists, eval=FALSE}
+upregulated_genes <- deg_function_results$upregulated$Gene
+
+downregulated_genes <- deg_function_results$downregulated$Gene
+
+background_genes <- de_results$Gene
+```
+
+For the E-MTAB-2523 case study, the following gene lists are used.
+
+| Gene list | Number of genes |
+|---|---:|
+| Upregulated genes | 631 |
+| Downregulated genes | 1,120 |
+| Background genes | 13,391 |
+
+The background gene list contains all genes included in the differential expression analysis rather than all known human genes. This provides a more appropriate reference for functional enrichment analysis.
+
+## Converting gene symbols to Entrez gene IDs
+
+The gene symbols from each gene list can be converted using the following commands.
+
+```{r convert-gene-ids, eval=FALSE}
+upregulated_converted <- convert_gene_ids(upregulated_genes)
+
+downregulated_converted <- convert_gene_ids(downregulated_genes)
+
+background_converted <- convert_gene_ids(background_genes)
+```
+
+## Understanding the output
+
+The function returns a data frame containing two columns:
+
+- `SYMBOL`: The original human gene symbol.
+- `ENTREZID`: The corresponding Entrez gene identifier.
+
+Users can view the first few rows of the converted gene lists using the following commands.
+
+```{r view-converted-genes, eval=FALSE}
+head(upregulated_converted)
+
+head(downregulated_converted)
+
+head(background_converted)
+```
+
+Some gene symbols may not have corresponding Entrez gene IDs in the annotation database. These genes are omitted from the converted results.
+
+## Preparing the converted genes for enrichment analysis
+
+The Entrez gene IDs are extracted from each converted data frame. Duplicate identifiers are removed using the `unique()` function.
+
+```{r extract-entrez-ids, eval=FALSE}
+upregulated_ids <- unique(upregulated_converted$ENTREZID)
+
+downregulated_ids <- unique(downregulated_converted$ENTREZID)
+
+background_ids <- unique(background_converted$ENTREZID)
+```
+
+The number of unique Entrez gene IDs obtained after conversion can be checked using the following commands.
+
+```{r check-converted-genes, eval=FALSE}
+length(upregulated_ids)
+
+length(downregulated_ids)
+
+length(background_ids)
+```
+
+The converted gene lists and background gene IDs are used in the next steps to perform GO and KEGG pathway enrichment analysis.
+
+# GO enrichment analysis
+
+After converting the gene symbols into Entrez gene IDs, the next step is to investigate the biological functions associated with the differentially expressed genes.
+
+Gene Ontology (GO) enrichment analysis helps identify biological functions that are overrepresented in a selected group of genes compared with a background gene list.
+
+The `go_enrichment()` function uses the `enrichGO()` method from the clusterProfiler package and the human gene annotation database org.Hs.eg.db to perform GO enrichment analysis.
+
+## Selecting the GO ontology
+
+The function allows users to select one of the following three GO ontologies:
+
+- Biological Process (BP) - Biological processes in which genes are involved.
+- Molecular Function (MF) - Molecular activities performed by gene products.
+- Cellular Component (CC) - Cellular locations or structures associated with gene products.
+
+By default, the function uses Biological Process (BP).
+
+For our case study, we selected Biological Process to investigate the biological processes associated with changes in gene expression between carcinoma and normal tissue.
+
+## Performing GO enrichment analysis
+
+GO enrichment analysis is performed separately for upregulated and downregulated genes using the converted background gene IDs.
+
+First, perform GO enrichment analysis for the upregulated genes.
+
+```{r go-upregulated, eval=FALSE}
+go_upregulated <- go_enrichment(
+  genes = upregulated_ids,
+  background = background_ids,
+  ontology = "BP"
+)
+```
+
+Next, perform GO enrichment analysis for the downregulated genes.
+
+```{r go-downregulated, eval=FALSE}
+go_downregulated <- go_enrichment(
+  genes = downregulated_ids,
+  background = background_ids,
+  ontology = "BP"
+)
+```
+
+The function uses the Benjamini-Hochberg method to correct for multiple statistical tests. The p-value and q-value cutoffs are both set to 0.05.
+
+## Understanding the results
+
+The function returns an enrichResult object when enrichment results are available. Users can convert this object into a data frame to examine the enriched GO terms.
+
+```{r view-go-results, eval=FALSE}
+head(as.data.frame(go_upregulated))
+
+head(as.data.frame(go_downregulated))
+```
+
+Some of the important columns in the enrichment results are described below.
+
+| Column | Description |
+|---|---|
+| ID | Unique GO term identifier |
+| Description | Name of the enriched GO term |
+| GeneRatio | Proportion of input genes associated with the GO term |
+| BgRatio | Proportion of background genes associated with the GO term |
+| pvalue | Unadjusted p-value |
+| p.adjust | P-value adjusted for multiple testing |
+| qvalue | Estimated false discovery rate measure |
+| geneID | Genes associated with the enriched GO term |
+| Count | Number of input genes associated with the GO term |
+
+The number of enriched GO terms can also be checked using the following commands.
+
+```{r count-go-terms, eval=FALSE}
+nrow(as.data.frame(go_upregulated))
+
+nrow(as.data.frame(go_downregulated))
+```
+
+
+## Interpretation of GO enrichment results
+
+The enrichment results for upregulated genes help identify biological processes associated with increased gene expression in carcinoma tissue.
+
+Similarly, the enrichment results for downregulated genes help identify biological processes associated with decreased gene expression in carcinoma tissue.
+
+GO terms with smaller adjusted p-values provide stronger statistical evidence of enrichment. However, the enrichment results do not directly demonstrate whether a biological process is activated or inhibited.
+
+The GO enrichment results can be examined further using the visualization functions available in the RNAseqEnrich package.
+
+
+# KEGG pathway enrichment analysis
+
+KEGG (Kyoto Encyclopedia of Genes and Genomes) pathway enrichment analysis is used to identify biological pathways that are overrepresented in a selected group of genes compared with a background gene list.
+
+While GO enrichment analysis describes biological functions, KEGG enrichment analysis helps investigate how genes are involved in biological pathways, including metabolic pathways, cell signaling and disease-related pathways.
+
+The `kegg_enrichment()` function uses the `enrichKEGG()` method from the clusterProfiler package to perform pathway enrichment analysis for human genes.
+
+## Performing KEGG enrichment analysis
+
+For our case study, KEGG pathway enrichment analysis is performed separately for upregulated and downregulated genes. The same converted background gene IDs used in the GO enrichment analysis are used in this step.
+
+First, perform KEGG enrichment analysis for the upregulated genes.
+
+```{r kegg-upregulated, eval=FALSE}
+kegg_upregulated <- kegg_enrichment(
+  genes = upregulated_ids,
+  background = background_ids
+)
+```
+
+Next, perform KEGG enrichment analysis for the downregulated genes.
+
+```{r kegg-downregulated, eval=FALSE}
+kegg_downregulated <- kegg_enrichment(
+  genes = downregulated_ids,
+  background = background_ids
+)
+```
+
+An internet connection is required when the function retrieves pathway annotation data from the KEGG database.
+
+## Understanding the results
+
+The function returns an enrichResult object when enrichment results are available. Users can convert this object into a data frame to examine the enriched pathways.
+
+```{r view-kegg-results, eval=FALSE}
+head(as.data.frame(kegg_upregulated))
+
+head(as.data.frame(kegg_downregulated))
+```
+
+Some of the important columns in the KEGG enrichment results are described below.
+
+| Column | Description |
+|---|---|
+| ID | Unique KEGG pathway identifier |
+| Description | Name of the enriched pathway |
+| GeneRatio | Proportion of input genes associated with the pathway |
+| BgRatio | Proportion of background genes associated with the pathway |
+| pvalue | Unadjusted p-value |
+| p.adjust | P-value adjusted for multiple testing |
+| qvalue | Estimated false discovery rate measure |
+| geneID | Genes associated with the enriched pathway |
+| Count | Number of input genes associated with the pathway |
+
+Users can also check the number of enriched pathways using the following commands.
+
+```{r count-kegg-pathways, eval=FALSE}
+nrow(as.data.frame(kegg_upregulated))
+
+nrow(as.data.frame(kegg_downregulated))
+```
+
+## Interpretation of KEGG enrichment results
+
+The enrichment results for upregulated genes help identify pathways associated with increased gene expression in carcinoma tissue.
+
+Similarly, the enrichment results for downregulated genes help identify pathways associated with decreased gene expression in carcinoma tissue.
+
+Pathways with smaller adjusted p-values provide stronger statistical evidence of enrichment. However, pathway enrichment alone does not demonstrate whether a pathway is activated or inhibited.
+
+The GO and KEGG enrichment results can be visualized using the plotting functions available in the RNAseqEnrich package. These visualizations help users understand the enriched biological functions, pathways and their associated genes.
+
+
+# Visualization of enrichment results
+
+After performing GO and KEGG enrichment analysis, the results can be visualized to make the enriched biological functions and pathways easier to understand and interpret.
+
+The RNAseqEnrich package provides three visualization functions:
+
+- `plot_enrichment_dotplot()` - Displays enriched GO terms or KEGG pathways.
+- `plot_enrichment_cnetplot()` - Displays the relationships between enriched categories and their associated genes.
+- `plot_enrichment_treeplot()` - Displays the similarities and relationships between enriched categories.
+
+These functions use the enrichplot package to generate visualizations from the enrichment results.
+
+## Dot plot
+
+The `plot_enrichment_dotplot()` function allows users to visualize enriched GO terms or KEGG pathways using a dot plot.
+
+The function takes an enrichResult object and allows users to select the number of enriched categories to display using the `show_category` argument.
+
+By default, the function displays up to 10 enriched categories.
+
+For our case study, the GO enrichment results for upregulated and downregulated genes can be visualized using the following commands.
+
+```{r go-dotplot, eval=FALSE}
+plot_enrichment_dotplot(
+  results = go_upregulated,
+  show_category = 10
+)
+
+plot_enrichment_dotplot(
+  results = go_downregulated,
+  show_category = 10
+)
+```
+
+Similarly, the KEGG pathway enrichment results can be visualized.
+
+```{r kegg-dotplot, eval=FALSE}
+plot_enrichment_dotplot(
+  results = kegg_upregulated,
+  show_category = 10
+)
+
+plot_enrichment_dotplot(
+  results = kegg_downregulated,
+  show_category = 10
+)
+```
+
+### Understanding the dot plot
+
+The dot plot displays the following information:
+
+- X-axis - Gene ratio associated with each enriched category.
+- Y-axis - Names of the enriched GO terms or KEGG pathways.
+- Dot size - Number of genes associated with each category.
+- Dot color - Adjusted p-value of each enriched category.
+
+Larger dots represent categories associated with a greater number of genes. The color of the dots helps users identify categories with smaller adjusted p-values.
+
+## Gene-concept network plot
+
+The `plot_enrichment_cnetplot()` function displays the relationships between enriched categories and their associated genes using a network plot.
+
+This visualization helps users identify genes that are associated with multiple biological processes or pathways.
+
+By default, the function displays up to five enriched categories.
+
+```{r go-cnetplot, eval=FALSE}
+plot_enrichment_cnetplot(
+  results = go_upregulated,
+  show_category = 5
+)
+
+plot_enrichment_cnetplot(
+  results = go_downregulated,
+  show_category = 5
+)
+```
+
+The function can also be used to visualize the KEGG pathway enrichment results.
+
+```{r kegg-cnetplot, eval=FALSE}
+plot_enrichment_cnetplot(
+  results = kegg_upregulated,
+  show_category = 5
+)
+
+plot_enrichment_cnetplot(
+  results = kegg_downregulated,
+  show_category = 5
+)
+```
+
+### Understanding the gene-concept network plot
+
+The network plot contains the following components:
+
+- Category nodes - Represent enriched GO terms or KEGG pathways.
+- Gene nodes - Represent genes associated with the enriched categories.
+- Connecting lines - Represent relationships between genes and enriched categories.
+
+Genes connected to multiple categories indicate that these genes are associated with more than one enriched biological process or pathway.
+
+Users can reduce the number of displayed categories to make the network easier to examine.
+
+## Tree plot
+
+The `plot_enrichment_treeplot()` function displays relationships between enriched categories based on their similarities.
+
+The function first uses the `pairwise_termsim()` method from the enrichplot package to calculate similarities between enriched categories. The results are then used to generate a tree plot.
+
+By default, the function displays up to 10 enriched categories.
+
+```{r go-treeplot, eval=FALSE}
+plot_enrichment_treeplot(
+  results = go_upregulated,
+  show_category = 10
+)
+
+plot_enrichment_treeplot(
+  results = go_downregulated,
+  show_category = 10
+)
+```
+
+Similarly, the KEGG pathway enrichment results can be visualized using the tree plot.
+
+```{r kegg-treeplot, eval=FALSE}
+plot_enrichment_treeplot(
+  results = kegg_upregulated,
+  show_category = 10
+)
+
+plot_enrichment_treeplot(
+  results = kegg_downregulated,
+  show_category = 10
+)
+```
+
+### Understanding the tree plot
+
+The tree plot groups enriched categories according to their similarities.
+
+Categories located close to each other in the tree have greater similarity based on their associated genes. This helps users identify groups of related biological processes or pathways and understand the relationships between enriched categories.
+
+## Selecting the number of enriched categories
+
+Users can change the number of displayed categories using the `show_category` argument according to their analysis requirements.
+
+The visualization functions check the following conditions:
+
+- The input must be an enrichResult object.
+- The enrichment results must contain enriched categories.
+- The number of selected categories must be a positive whole number.
+- At least two enriched categories are required to generate a tree plot.
+
+If the requested number of categories is greater than the number of available enriched categories, the function reduces it to the available number.
+
+Before generating the plots, users can check the number of enriched categories.
+
+```{r check-plot-categories, eval=FALSE}
+nrow(as.data.frame(go_upregulated))
+nrow(as.data.frame(go_downregulated))
+
+nrow(as.data.frame(kegg_upregulated))
+nrow(as.data.frame(kegg_downregulated))
+```
+
+If no enriched categories are available, a visualization cannot be generated for those results. If only one enriched category is available, a dot plot or gene-concept network plot can be used instead of a tree plot.
+
+These three visualization methods provide different ways to examine the functional enrichment results and help users interpret the biological functions and pathways associated with differential gene expression.
+
