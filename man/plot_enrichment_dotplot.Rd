@@ -19,3 +19,8 @@ A plot object representing the enrichment dot plot.
 Visualizes enriched GO terms or KEGG pathways using
 gene ratios, gene counts and adjusted p-values.
 }
+\examples{
+\dontrun{
+plot_enrichment_dotplot(go_results, show_category = 10)
+}
+}

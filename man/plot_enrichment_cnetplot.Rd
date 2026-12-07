@@ -19,3 +19,9 @@ A plot object representing the gene-concept network.
 Visualizes relationships between enriched biological
 categories and their associated genes.
 }
+\examples{
+\dontrun{
+# Using previously generated GO enrichment results
+plot_enrichment_cnetplot(go_results, show_category = 5)
+}
+}
