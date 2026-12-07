@@ -18,20 +18,20 @@ knitr::opts_chunk$set(
 library(RNAseqEnrich)
 ```
 
-# 1. Introduction
+#  Introduction to the package 
 
-RNAseqEnrich is an R package that we developed to make RNA-seq data analysis easier for users. The main idea behind this package is to bring different steps of differential gene expression and functional enrichment analysis together in one place.
+RNAseqEnrich is an R package that we developed to make RNA-seq data analysis easier for users. This package is use to bring different steps of differential gene expression and functional enrichment analysis together in one place.
 
-The package allows users to import RNA-seq data, remove genes with low expression, identify differentially expressed genes and save the results in an Excel file. It also provides functions for gene ID conversion, GO and KEGG enrichment analysis, and visualization of the enrichment results.
+The package allows to import RNA-seq data, remove genes with low expression, identify differentially expressed genes and save the results in an Excel file. It also provides functions for gene ID conversion, GO and KEGG enrichment analysis, and visualization of the enrichment results.
 
 This user manual explains how to install the package and use each function step by step. It also describes the required input data, the expected outputs and how the functions can be used together.
 
 To demonstrate how the package works, we use the E-MTAB-2523 dataset, which contains RNA-seq data from colorectal carcinoma and normal tissue samples. This case study helps users understand how the package can be applied to a real biological dataset.
 
 
-# 2. Installation
+# Installation and setup 
 
-Before using RNAseqEnrich, users need to have R installed on their computer. RStudio can also be used as it provides a convenient environment for running R code and viewing the analysis results.
+Before using RNAseqEnrich, users need to have R installed on the computer. RStudio can also be used as it provides a convenient environment for running R code and viewing the analysis results.
 
 The RNAseqEnrich package is available on GitHub. To install the package, users first need to install the remotes package if it is not already installed.
 
@@ -39,7 +39,7 @@ The RNAseqEnrich package is available on GitHub. To install the package, users f
 install.packages("remotes")
 ```
 
-RNAseqEnrich can then be installed directly from the GitHub repository using the following command.
+RNAseqEnrich can then be installed directly from the GitHub repository using the following command
 
 ```{r install-package, eval=FALSE}
 remotes::install_github(
@@ -47,17 +47,16 @@ remotes::install_github(
 )
 ```
 
-Once the installation is complete, the package can be loaded into R.
+Once the installation is complete, the package can be loaded into R
 
 ```{r load-package, eval=FALSE}
 library(RNAseqEnrich)
 ```
 
-The package is now ready to use for RNA-seq data analysis.
+The package is now ready to use for RNA-seq data analysis
 
 
-
-# 3. Analysis workflow
+# RNA-seq Analysis Pipeline
 
 RNAseqEnrich follows this step-by-step workflow, it starts with raw gene count data and ends with functional enrichment results and their visualizations.
 
@@ -76,11 +75,11 @@ The analysis consists of the following steps:
 Each function performs a specific task within the analysis. Users can follow the complete workflow or use individual functions depending on their analysis requirements.
 
 
-# 4. Input data requirements
+# Preparing the input data
 
 Before starting the analysis, need to prepare two tab-separated text files: a gene count file and a sample information file.
 
-## 4.1 Gene count file
+## Gene count file
 
 The gene count file contains the raw expression counts for each gene across all samples. The first column must be named `Gene` and contain unique gene identifiers. The remaining columns represent the individual samples.
 
@@ -94,7 +93,7 @@ An example of a gene count file is shown below.
 
 The expression values must be non-negative integers. Normalized expression values such as TPM or FPKM should not be used as input.
 
-## 4.2 Sample information file
+## Sample information file
 
 The sample information file contains details about the samples included in the analysis. It must contain the following four columns:
 
@@ -119,7 +118,7 @@ The sample names in the sample information file must match the column names in t
 Both input files must be free from missing values and duplicate identifiers within the gene and sample identifiers, respectively. Repeated individual identifiers are allowed because multiple samples may come from the same patient.
 
 
-# 5. Importing RNA-seq data
+# RNA-seq data import
 
 The first step of the analysis is to import the gene count file and sample information file into R. The `import_data()` function reads both files and checks whether the data meet the required input conditions.
 
@@ -132,7 +131,7 @@ sample_file <- "E-MTAB-2523_sample table.txt"
 rna_data <- import_data(counts_file, sample_file)
 ```
 
-Users should provide the correct file paths according to where their files are stored.
+Should provide the correct file paths according to where their files are stored.
 
 During the import process, the function checks for missing values, duplicate identifiers, invalid gene counts and mismatched sample names. It also arranges the sample information in the same order as the samples in the gene count file.
 
@@ -141,7 +140,7 @@ The function returns a list containing two components:
 - `counts`: A data frame containing the gene expression counts.
 - `samples`: A data frame containing the sample information.
 
-Users can check the dimensions of the imported data using the following commands.
+Can check the dimensions of the imported data using the following commands.
 
 ```{r check-dimensions, eval=FALSE}
 dim(rna_data$counts)
@@ -163,12 +162,12 @@ The distribution of samples across the disease groups can also be checked.
 table(rna_data$samples$disease)
 ```
 
-The dataset contains 12 carcinoma samples and 6 normal samples. Once the data have been imported successfully, users can continue with the next steps of the analysis.
+The dataset contains 12 carcinoma samples and 6 normal samples. Once the data have been imported successfully, the can continue with the next steps of the analysis.
 
 
-# 6. Sample selection and low-expression gene filtering
+# Sample selection and filtering the low-expression gene
 
-## 6.1 Selecting paired samples
+## Select the paired samples
 
 The E-MTAB-2523 dataset contains both paired and unpaired samples. Some patients have both normal and carcinoma tissue samples, while others have only carcinoma samples.
 
@@ -188,7 +187,7 @@ paired_patients <- rownames(patient_table)[
 ]
 ```
 
-Next, we select the samples belonging to these patients.
+Next, select the samples belonging to these patients.
 
 ```{r select-pairs, eval=FALSE}
 keep_samples <- rna_data$samples$individual %in%
@@ -210,11 +209,11 @@ After sample selection, six matched patient pairs remain, giving a total of 12 s
 | Carcinoma | 12 | 6 |
 | Total | 18 | 12 |
 
-This sample selection is specific to our case study. Users working with other datasets can select an appropriate analysis design based on their experimental conditions.
+This sample selection is specific to our case study. Users working with other databases based on their experimental conditions can select an appropriate analysis design.
 
-## 6.2 Removing genes with low expression
+## Remove the genes with low expression
 
-Genes with very low expression provide limited information for differential expression analysis. Removing these genes helps reduce unnecessary statistical testing and improves the reliability of the analysis.
+Because the genes with very low expression provide limited information for differential expression analysis. Removing these genes helps reduce unnecessary statistical testing and improves the reliability of the analysis.
 
 The `filter_genes()` function uses the `filterByExpr()` method from the edgeR package to identify genes with sufficient expression.
 
@@ -246,11 +245,11 @@ For the selected paired samples from E-MTAB-2523, the filtering results are show
 The remaining 13,391 genes are used in the next step of differential expression analysis.
 
 
-# 7. Differential expression analysis
+# Differential expression analysis
 
 Differential expression analysis is performed to identify genes whose expression levels differ significantly between experimental groups. In this case study, we compare gene expression between carcinoma and normal tissue samples.
 
-## 7.1 Creating the design matrix
+## Create the design matrix
 
 Before performing the analysis, a design matrix needs to be created to describe the experimental conditions.
 
@@ -278,7 +277,7 @@ rownames(design) <- sample_info$sample
 
 Normal tissue is used as the reference group. Therefore, positive log2 fold changes indicate higher gene expression in carcinoma tissue, while negative values indicate lower expression in carcinoma tissue.
 
-## 7.2 Performing differential expression analysis
+## Performing differential expression analysis
 
 The `differential_expression()` function uses the edgeR package to perform differential expression analysis.
 
@@ -294,7 +293,7 @@ de_results <- differential_expression(
 
 The function also applies the Benjamini-Hochberg method to correct for multiple statistical tests.
 
-## 7.3 Understanding the results
+## Understanding the results
 
 The differential expression results are returned as a data frame. Users can view the first few rows using the following command.
 
@@ -313,7 +312,7 @@ The output contains the following columns:
 | PValue | Unadjusted p-value |
 | FDR | Adjusted p-value controlling the false discovery rate |
 
-Users can also check the dimensions of the results.
+Can also check the dimensions of the results.
 
 ```{r de-dimensions, eval=FALSE}
 dim(de_results)
@@ -324,8 +323,7 @@ For the E-MTAB-2523 case study, the resulting data frame contains 13,391 rows an
 These results are used in the next step to identify significant differentially expressed genes based on selected statistical and fold-change thresholds.
 
 
-
-# 8. Identification of significant differentially expressed genes
+# Identify the significant differentially expressed genes
 
 After performing differential expression analysis, the next step is to identify genes that show significant changes in expression between the experimental groups.
 
@@ -334,7 +332,7 @@ The `filter_degs()` function allows users to select differentially expressed gen
 - False discovery rate (FDR)
 - Absolute log2 fold change (logFC)
 
-For our case study, we use an FDR below 0.05 and an absolute log2 fold change of at least 1. This allows us to select genes that show statistically significant changes and at least a two-fold difference in expression.
+For our case study, I used an FDR below 0.05 and an absolute log2 fold change of at least 1. This allows us to select genes that show statistically significant changes and at least a two-fold difference in expression.
 
 ```{r select-degs, eval=FALSE}
 deg_function_results <- filter_degs(
@@ -344,9 +342,9 @@ deg_function_results <- filter_degs(
 )
 ```
 
-Users can change these thresholds depending on their research objectives.
+Can change these thresholds depending on their research objectives.
 
-## 8.1 Understanding the output
+## Understanding the output
 
 The function returns a list containing four components:
 
@@ -373,9 +371,9 @@ For the E-MTAB-2523 dataset, the following results were obtained.
 | Downregulated genes | 1,120 |
 | Genes not meeting both thresholds | 11,640 |
 
-## 8.2 Viewing the selected genes
+## Viewing the selected genes
 
-Users can view the first few rows of each result table using the following commands.
+Can view the first few rows of each result table using the following commands.
 
 ```{r view-degs, eval=FALSE}
 head(deg_function_results$significant)
@@ -385,12 +383,12 @@ head(deg_function_results$upregulated)
 head(deg_function_results$downregulated)
 ```
 
-The selected genes can be exported to an Excel file or used for further functional enrichment analysis. Separating upregulated and downregulated genes also allows users to investigate the biological processes associated with each direction of expression change.
+The selected genes can be exported to an Excel file or used for further functional enrichment analysis. Separating upregulated and downregulated genes also allows investigate the biological processes associated with each direction of expression change.
 
 
-# 9. Exporting results to Excel
+# Exporting results to Excel
 
-After identifying the significant differentially expressed genes, users may want to save their results for further analysis, reporting or sharing with other researchers.
+After identifying the significant differentially expressed genes, save results for further analysis, reporting or sharing with other researchers.
 
 The `export_degs()` function allows users to save the results in an Excel file without having to export each table separately. This function uses the openxlsx package to create an Excel workbook containing multiple worksheets.
 
@@ -404,7 +402,7 @@ export_degs(
 
 The Excel file is saved in the current working directory unless a different file path is provided.
 
-## 9.1 Contents of the Excel file
+## Excel Workbook Structure
 
 The generated Excel workbook contains four worksheets.
 
@@ -417,9 +415,9 @@ The generated Excel workbook contains four worksheets.
 
 For our case study, the Significant_DEGs worksheet contains 1,751 genes, while the Upregulated and Downregulated worksheets contain 631 and 1,120 genes, respectively.
 
-## 9.2 Checking the exported file
+## Checking the exported the file
 
-Users can check whether the Excel file has been created successfully using the following command.
+Can check whether the Excel file has been created successfully using the following command.
 
 ```{r check-export, eval=FALSE}
 file.exists("DEGs.xlsx")
@@ -433,6 +431,6 @@ openxlsx::getSheetNames("DEGs.xlsx")
 
 By default, the function does not overwrite an existing file. If users want to replace a previously generated Excel file, they can set `overwrite = TRUE`.
 
-The exported results can be opened in Microsoft Excel or other spreadsheet applications for further examination.
+for further examination the exported results can be opened in Microsoft Excel or other spreadsheet applications.
 
 
