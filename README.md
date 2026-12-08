@@ -265,27 +265,26 @@ The plotting functions can be applied to both GO and KEGG enrichment results whe
 
 ### Differential Expression Analysis
 
-| Function | Description |
-| --- | --- |
-| `import_data()` | Imports RNA-seq count data and sample information and validates the input data. |
-| `filter_genes()` | Removes low-expression genes using the edgeR package. |
-| `differential_expression()` | Performs differential expression analysis using a specified design matrix and coefficient. |
-| `filter_degs()` | Identifies significant, upregulated and downregulated genes using FDR and log2 fold-change thresholds. |
-| `export_degs()` | Exports differentially expressed genes and summary statistics to an Excel workbook. |
+ Functions 
+ `import_data()` - Imports RNA-seq count data and sample information and validates the input data. 
+ `filter_genes()` - Removes low-expression genes using the edgeR package. 
+ `differential_expression()` - Performs differential expression analysis using a specified design matrix and coefficient. 
+ `filter_degs()`  Identifies significant, upregulated and downregulated genes using FDR and log2 fold-change thresholds. 
+ `export_degs()`  Exports differentially expressed genes and summary statistics to an Excel workbook. 
 
 
 ### Functional Enrichment Analysis
 
-| Function | Description |
-| --- | --- |
-| `convert_gene_ids()` | Converts gene symbols to Entrez gene identifiers using the human gene annotation database. |
-| `go_enrichment()` | Performs Gene Ontology over-representation analysis using a specified gene list, background and ontology. |
-| `kegg_enrichment()` | Performs KEGG pathway over-representation analysis using a specified gene list and background. |
+ Functions
+
+ `convert_gene_ids()` - Converts gene symbols to Entrez gene identifiers using the human gene annotation database. |
+ `go_enrichment()` - Performs Gene Ontology over-representation analysis using a specified gene list, background and ontology. |
+ `kegg_enrichment()` - Performs KEGG pathway over-representation analysis using a specified gene list and background. |
 
 ### Enrichment Visualization
 
-| Function | Description |
-| --- | --- |
+ Functions 
+
 | `plot_enrichment_dotplot()` | Creates a dot plot displaying enriched categories, gene ratios, gene counts and adjusted p-values. |
 | `plot_enrichment_cnetplot()` | Creates a gene-concept network plot showing relationships between enriched categories and associated genes. |
 | `plot_enrichment_treeplot()` | Creates a tree plot grouping enriched categories according to term similarity. |
@@ -300,8 +299,8 @@ Differentially expressed genes were identified using an FDR threshold of 0.05 an
 
 ### Differential Expression Results
 
-| Description | Number |
-| --- | ---: |
+| Description and Number |
+
 | Original samples | 18 |
 | Selected paired samples | 12 |
 | Original genes | 19,351 |
@@ -317,7 +316,7 @@ Differentially expressed genes were identified using an FDR threshold of 0.05 an
 Functional enrichment analysis was performed separately for upregulated and downregulated genes using all tested genes, after gene ID conversion, as the background.
 
 | Enrichment analysis | Upregulated | Downregulated |
-| --- | ---: | ---: |
+
 | GO Biological Process | 61 | 265 |
 | KEGG pathways | 1 | 35 |
 
@@ -403,7 +402,7 @@ These tests and checks help improve the reliability, maintainability and reprodu
 RNAseqEnrich was developed collaboratively by Group 6 as part of the software development assignment at the University of Skövde.
 
 ### Nilmi Chamindika
-
+- Initial GitHub repository setup, cloning and R package structure configuration.
 - RNA-seq data import and input validation.
 - Low-expression gene filtering.
 - Differential expression analysis.
@@ -411,7 +410,9 @@ RNAseqEnrich was developed collaboratively by Group 6 as part of the software de
 - Excel file export.
 - Unit testing and function reference documentation for the implemented functions.
 - E-MTAB-2523 case study analysis.
+- Final package testing, debugging and documentation corrections
 - User manual and README development.
+- Final package validation using devtools::check(), GitHub installation testing and compilation of the HTML user manual.
 
 ### Sandani Jayasinghe
 
