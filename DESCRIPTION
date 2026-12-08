@@ -21,7 +21,8 @@ Imports:
     edgeR,
     enrichplot,
     openxlsx,
-    org.Hs.eg.db
+    org.Hs.eg.db,
+    utils
 Suggests:
     AnnotationDbi,
     knitr,
