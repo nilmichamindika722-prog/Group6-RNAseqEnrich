@@ -41,14 +41,14 @@ import_data <- function(counts_file, sample_file) {
   }
 
   # Import the datasets
-  counts <- read.delim(counts_file,
-                       header = TRUE,
-                       check.names = FALSE)
+  counts <- utils::read.delim(counts_file,
+                              header = TRUE,
+                              check.names = FALSE)
 
-  samples <- read.delim(sample_file,
-                        header = TRUE,
-                        check.names = FALSE,
-                        colClasses = "character")
+  samples <- utils::read.delim(sample_file,
+                               header = TRUE,
+                               check.names = FALSE,
+                               colClasses = "character")
 
   # Check required columns
   if (ncol(counts) < 2 || names(counts)[1] != "Gene") {
