@@ -415,13 +415,17 @@ RNAseqEnrich was developed collaboratively by Group 6 as part of the software de
 - Final package validation using devtools::check(), GitHub installation testing and compilation of the HTML user manual.
 
 ### Sandani Jayasinghe
-
 - Gene symbol to Entrez gene ID conversion.
-- Gene Ontology enrichment analysis.
+- Gene Ontology (GO) enrichment analysis.
 - KEGG pathway enrichment analysis.
-- Functional enrichment visualization.
+- Functional enrichment visualization using dotplot, cnetplot and treeplot.
+- Input validation, error handling and debugging of visualization functions.
 - Unit testing and function reference documentation for the implemented functions.
+- Independent E-MTAB-2523 case study analysis and biological interpretation of enrichment results.
 - Functional enrichment sections of the user manual and README.
+- Package integration, Git merge conflict resolution and branch integration.
+- Final package testing and validation using `devtools::check()`.
+- Compilation of the HTML user manual.
 
 ### Collaborative Development
 Both contributors used GitHub for version control, feature branch development, commits, pull requests and code reviews. The development process was organized to support modularity, maintainability and collaboration.
