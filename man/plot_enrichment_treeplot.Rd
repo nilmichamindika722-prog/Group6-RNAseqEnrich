@@ -10,10 +10,10 @@ plot_enrichment_treeplot(results, show_category = 10)
 \item{results}{An enrichResult object containing enrichment results.}
 
 \item{show_category}{Number of enriched categories to display.
-Defaults to 10.}
+Defaults to 10. At least two enriched categories are required.}
 }
 \value{
-A plot object representing the gene-concept network.
+A plot object representing the hierarchical enrichment tree.
 }
 \description{
 Groups enriched GO terms or KEGG pathways into a
@@ -22,6 +22,6 @@ hierarchical tree based on gene-set similarity.
 \examples{
 \dontrun{
 # Using previously generated GO enrichment results
-plot_enrichment_cnetplot(go_results, show_category = 5)
+plot_enrichment_treeplot(go_results, show_category = 10)
 }
 }

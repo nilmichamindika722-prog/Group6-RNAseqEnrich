@@ -100,7 +100,6 @@ plot_enrichment_cnetplot <- function(results, show_category = 5) {
   return(plot)
 }
 
-
 #' Create an enrichment tree plot
 #'
 #' Groups enriched GO terms or KEGG pathways into a
@@ -108,15 +107,15 @@ plot_enrichment_cnetplot <- function(results, show_category = 5) {
 #'
 #' @param results An enrichResult object containing enrichment results.
 #' @param show_category Number of enriched categories to display.
-#'   Defaults to 10.
+#'   Defaults to 10. At least two enriched categories are required.
 #'
-#' @return A plot object representing the gene-concept network.
+#' @return A plot object representing the hierarchical enrichment tree.
 #' @export
 #'
 #' @examples
 #' \dontrun{
 #' # Using previously generated GO enrichment results
-#' plot_enrichment_cnetplot(go_results, show_category = 5)
+#' plot_enrichment_treeplot(go_results, show_category = 10)
 #' }
 
 plot_enrichment_treeplot <- function(results, show_category = 10) {
