@@ -51,7 +51,6 @@ library(RNAseqEnrich)
 ```
 
 
-
 ## Basic Usage
 
 The following example demonstrates how to identify differentially expressed genes between carcinoma and normal tissue using paired RNA-seq samples.
@@ -138,17 +137,158 @@ export_degs(deg_results, file = "DEGs.xlsx")
 The results are saved in an Excel workbook containing a summary and separate worksheets for significant, upregulated and downregulated genes.
 
 
+### Convert gene identifiers
+
+Gene symbols are converted to Entrez gene identifiers using the `convert_gene_ids()` function.
+
+The upregulated and downregulated genes are analyzed separately, while all genes tested during differential expression analysis are used as the background.
+
+```r
+upregulated_genes <- deg_results$upregulated$Gene
+downregulated_genes <- deg_results$downregulated$Gene
+background_genes <- de_results$Gene
+
+upregulated_converted <- convert_gene_ids(upregulated_genes)
+downregulated_converted <- convert_gene_ids(downregulated_genes)
+background_converted <- convert_gene_ids(background_genes)
+
+upregulated_ids <- unique(upregulated_converted$ENTREZID)
+downregulated_ids <- unique(downregulated_converted$ENTREZID)
+background_ids <- unique(background_converted$ENTREZID)
+```
+
+Gene symbols that cannot be mapped are excluded from the converted gene lists, and duplicate Entrez identifiers are removed.
+
+### Perform GO enrichment analysis
+
+Gene Ontology (GO) enrichment analysis identifies biological processes, molecular functions or cellular components that are over-represented in a selected gene list.
+
+The following example performs Biological Process (BP) enrichment analysis separately for upregulated and downregulated genes.
+
+```r
+go_upregulated <- go_enrichment(
+  genes = upregulated_ids,
+  background = background_ids,
+  ontology = "BP"
+)
+
+go_downregulated <- go_enrichment(
+  genes = downregulated_ids,
+  background = background_ids,
+  ontology = "BP"
+)
+
+head(as.data.frame(go_upregulated))
+head(as.data.frame(go_downregulated))
+```
+
+The results include enriched GO terms, gene ratios, adjusted p-values and the number of associated genes.
+
+### Perform KEGG pathway enrichment analysis
+
+KEGG enrichment analysis identifies biological pathways that are over-represented among the selected genes.
+
+```r
+kegg_upregulated <- kegg_enrichment(
+  genes = upregulated_ids,
+  background = background_ids
+)
+
+kegg_downregulated <- kegg_enrichment(
+  genes = downregulated_ids,
+  background = background_ids
+)
+
+head(as.data.frame(kegg_upregulated))
+head(as.data.frame(kegg_downregulated))
+```
+
+An internet connection is required to retrieve KEGG pathway annotations.
+
+### Visualize enrichment results
+
+RNAseqEnrich provides three visualization functions to help users explore and interpret functional enrichment results.
+
+#### Dot plot
+
+Dot plots display enriched categories, gene ratios, gene counts and adjusted p-values.
+
+```r
+plot_enrichment_dotplot(
+  results = go_upregulated,
+  show_category = 10
+)
+
+plot_enrichment_dotplot(
+  results = kegg_downregulated,
+  show_category = 10
+)
+```
+
+#### Gene-concept network plot
+
+Gene-concept network plots display relationships between enriched categories and their associated genes.
+
+```r
+plot_enrichment_cnetplot(
+  results = go_upregulated,
+  show_category = 5
+)
+
+plot_enrichment_cnetplot(
+  results = kegg_downregulated,
+  show_category = 5
+)
+```
+
+#### Tree plot
+
+Tree plots group enriched categories according to their similarity. The term similarity matrix is calculated internally by the function.
+
+```r
+plot_enrichment_treeplot(
+  results = go_upregulated,
+  show_category = 10
+)
+
+plot_enrichment_treeplot(
+  results = kegg_downregulated,
+  show_category = 10
+)
+```
+
+The `show_category` argument controls the number of enriched categories displayed. Dot plots and gene-concept network plots require at least one enriched category, while tree plots require at least two enriched categories.
+
+The plotting functions can be applied to both GO and KEGG enrichment results when sufficient enriched categories are available.
+
 ## Package Functions
 
 ### Differential Expression Analysis
 
- Function and Description 
+| Function | Description |
+| --- | --- |
+| `import_data()` | Imports RNA-seq count data and sample information and validates the input data. |
+| `filter_genes()` | Removes low-expression genes using the edgeR package. |
+| `differential_expression()` | Performs differential expression analysis using a specified design matrix and coefficient. |
+| `filter_degs()` | Identifies significant, upregulated and downregulated genes using FDR and log2 fold-change thresholds. |
+| `export_degs()` | Exports differentially expressed genes and summary statistics to an Excel workbook. |
 
- `import_data()` - Imports RNA-seq count data and sample information and validates the input data. |
- `filter_genes()` - Removes low-expression genes using the edgeR package. |
- `differential_expression()` - Performs differential expression analysis using a specified design matrix and coefficient. |
- `filter_degs()` - Identifies significant, upregulated and downregulated genes using FDR and log2 fold-change thresholds. |
- `export_degs()` - Exports differentially expressed genes and summary statistics to an Excel workbook. |
+
+### Functional Enrichment Analysis
+
+| Function | Description |
+| --- | --- |
+| `convert_gene_ids()` | Converts gene symbols to Entrez gene identifiers using the human gene annotation database. |
+| `go_enrichment()` | Performs Gene Ontology over-representation analysis using a specified gene list, background and ontology. |
+| `kegg_enrichment()` | Performs KEGG pathway over-representation analysis using a specified gene list and background. |
+
+### Enrichment Visualization
+
+| Function | Description |
+| --- | --- |
+| `plot_enrichment_dotplot()` | Creates a dot plot displaying enriched categories, gene ratios, gene counts and adjusted p-values. |
+| `plot_enrichment_cnetplot()` | Creates a gene-concept network plot showing relationships between enriched categories and associated genes. |
+| `plot_enrichment_treeplot()` | Creates a tree plot grouping enriched categories according to term similarity. |
 
 ## Case Study: E-MTAB-2523
 
@@ -160,25 +300,38 @@ Differentially expressed genes were identified using an FDR threshold of 0.05 an
 
 ### Differential Expression Results
 
-Description and Number 
+| Description | Number |
+| --- | ---: |
+| Original samples | 18 |
+| Selected paired samples | 12 |
+| Original genes | 19,351 |
+| Genes removed by filtering | 5,960 |
+| Genes retained for analysis | 13,391 |
+| Significant differentially expressed genes | 1,751 |
+| Upregulated genes | 631 |
+| Downregulated genes | 1,120 |
 
-Original samples - 18 
-Selected paired samples - 12 
-Original genes - 19,351 
-Genes removed by filtering - 5,960 
-Genes retained for analysis - 13,391 
-Significant differentially expressed genes - 1,751 
-Upregulated genes - 631 
-Downregulated genes - 1,120 
 
 ### Functional Enrichment Results
 
 Functional enrichment analysis was performed separately for upregulated and downregulated genes using all tested genes, after gene ID conversion, as the background.
 
-Enrichment analysis      Upregulated      Downregulated 
+| Enrichment analysis | Upregulated | Downregulated |
+| --- | ---: | ---: |
+| GO Biological Process | 61 | 265 |
+| KEGG pathways | 1 | 35 |
 
- GO Biological Process        61            265 
- KEGG pathways                 1             35 
+Following gene ID conversion, 573 unique Entrez identifiers were obtained for the upregulated genes, 1,050 for the downregulated genes and 12,184 for the background gene list.
+
+Gene symbols that could not be mapped accounted for 9.19% of the upregulated genes, 6.25% of the downregulated genes and 9.02% of the background genes.
+
+GO enrichment analysis of the upregulated genes identified biological processes associated with development, nuclear division and tissue morphogenesis. The downregulated genes showed enrichment in circulatory system processes, receptor signaling, muscle-related processes and ion homeostasis.
+
+KEGG enrichment analysis identified the Wnt signaling pathway among the upregulated genes. This pathway is relevant to colorectal carcinoma development. The downregulated genes showed enrichment in pathways associated with neuroactive ligand-receptor interactions, calcium signaling, metabolism and secretion.
+
+These findings demonstrate the over-representation of biological processes and pathways among differentially expressed genes. However, enrichment results alone do not establish whether a pathway is activated or inhibited.
+
+As only one significant KEGG pathway was identified for the upregulated genes, a tree plot is not applicable to this result. Dot plots and gene-concept network plots can still be generated.
 
 The results demonstrate how RNAseqEnrich can be used to perform a complete differential expression and functional enrichment workflow, from raw gene count data to biological interpretation and visualization.
 
