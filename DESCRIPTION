@@ -19,9 +19,11 @@ RoxygenNote: 7.3.3
 Imports:
     clusterProfiler,
     edgeR,
+    enrichplot,
     openxlsx,
     org.Hs.eg.db
 Suggests:
+    AnnotationDbi,
     knitr,
     rmarkdown,
     testthat (>= 3.0.0)
