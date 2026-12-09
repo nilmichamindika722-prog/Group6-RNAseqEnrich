@@ -269,8 +269,8 @@ The plotting functions can be applied to both GO and KEGG enrichment results whe
  `import_data()` - Imports RNA-seq count data and sample information and validates the input data. 
  `filter_genes()` - Removes low-expression genes using the edgeR package. 
  `differential_expression()` - Performs differential expression analysis using a specified design matrix and coefficient. 
- `filter_degs()`  Identifies significant, upregulated and downregulated genes using FDR and log2 fold-change thresholds. 
- `export_degs()`  Exports differentially expressed genes and summary statistics to an Excel workbook. 
+ `filter_degs()` - Identifies significant, upregulated and downregulated genes using FDR and log2 fold-change thresholds. 
+ `export_degs()` - Exports differentially expressed genes and summary statistics to an Excel workbook. 
 
 
 ### Functional Enrichment Analysis
@@ -283,11 +283,11 @@ The plotting functions can be applied to both GO and KEGG enrichment results whe
 
 ### Enrichment Visualization
 
- Functions 
+ 
 
-| `plot_enrichment_dotplot()` | Creates a dot plot displaying enriched categories, gene ratios, gene counts and adjusted p-values. |
-| `plot_enrichment_cnetplot()` | Creates a gene-concept network plot showing relationships between enriched categories and associated genes. |
-| `plot_enrichment_treeplot()` | Creates a tree plot grouping enriched categories according to term similarity. |
+ `plot_enrichment_dotplot()` - Creates a dot plot displaying enriched categories, gene ratios, gene counts and adjusted p-values. |
+ `plot_enrichment_cnetplot()` - Creates a gene-concept network plot showing relationships between enriched categories and associated genes. |
+ `plot_enrichment_treeplot()` - Creates a tree plot grouping enriched categories according to term similarity. |
 
 ## Case Study: E-MTAB-2523
 
@@ -299,26 +299,25 @@ Differentially expressed genes were identified using an FDR threshold of 0.05 an
 
 ### Differential Expression Results
 
-| Description and Number |
 
-| Original samples | 18 |
-| Selected paired samples | 12 |
-| Original genes | 19,351 |
-| Genes removed by filtering | 5,960 |
-| Genes retained for analysis | 13,391 |
-| Significant differentially expressed genes | 1,751 |
-| Upregulated genes | 631 |
-| Downregulated genes | 1,120 |
+Original samples - 18 
+Selected paired samples - 12 
+Original genes - 19,351 
+Genes removed by filtering - 5,960 
+Genes retained for analysis - 13,391 
+Significant differentially expressed genes - 1,751 
+Upregulated genes - 631 
+Downregulated genes - 1,120 
 
 
 ### Functional Enrichment Results
 
 Functional enrichment analysis was performed separately for upregulated and downregulated genes using all tested genes, after gene ID conversion, as the background.
 
-| Enrichment analysis | Upregulated | Downregulated |
+ Enrichment analysis       Upregulated  Downregulated 
 
-| GO Biological Process | 61 | 265 |
-| KEGG pathways | 1 | 35 |
+ GO Biological Process          61         265 
+ KEGG pathways                   1          35 
 
 Following gene ID conversion, 573 unique Entrez identifiers were obtained for the upregulated genes, 1,050 for the downregulated genes and 12,184 for the background gene list.
 
